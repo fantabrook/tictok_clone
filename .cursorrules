@@ -1,0 +1,29 @@
+# TicTokClone Workspace Rules & AI Instructions
+
+This document lists design principles, architecture constraints, and rules to prevent common errors (such as blocked network streams) when developing in this workspace.
+
+---
+
+## 1. Network Media Resources (Important!)
+* **DO NOT use legacy GCS buckets**: Never use URLs containing `commondatastorage.googleapis.com` or `gtv-videos-bucket` for video sample assets. GCS blocks public unauthenticated requests to these files, returning a `403 Forbidden` response and causing a black screen in ExoPlayer.
+* **Approved Media Subdomains**: Use secure GitHub raw links (e.g., the Intel IoT devkit sample datasets at `https://raw.githubusercontent.com/...`) or w3schools video links (`https://www.w3schools.com/html/...`), which are open and stable.
+* **Always Stream over HTTPS**: Ensure all media items utilize `https://` to avoid cleartext traffic exceptions.
+
+---
+
+## 2. Media3 ExoPlayer Lifecycle Rules
+* **Resource Release**: Always release ExoPlayer instances using `player.release()` inside the `onDispose` block of a Compose `DisposableEffect` to prevent severe memory leaks.
+* **Lifecycle Observing**: Implement lifecycle event observers to pause video playback on `Lifecycle.Event.ON_PAUSE` and resume it on `Lifecycle.Event.ON_RESUME` (if the active video is in play mode).
+* **Resize Aspect**: Configure video views to match layouts dynamically using crop-to-fill styling (`AspectRatioFrameLayout.RESIZE_MODE_ZOOM`).
+
+---
+
+## 3. Jetpack Compose Design & Styling
+* **Edge-to-Edge Padding**: Always use `.statusBarsPadding()`, `.navigationBarsPadding()`, or equivalent system window insets to prevent UI overlap with the Android status bar and system navigation bar.
+* **Marquee Overlays**: For scrolling track titles or text marquees, use standard `Modifier.basicMarquee()`. Do not pass deprecated parameters (like `delayMillis`) to ensure compatibility.
+* **Design Aesthetic**: Adhere to the curated premium dark-mode colors of the TicTokClone system (deep dark-gray `#121212`, hot-pink `#FE2C55`, cyan `#00F2FE`) rather than basic browser/standard primary colors.
+
+---
+
+## 4. Android Permissions
+* **Network Permissions**: Ensure `<uses-permission android:name="android.permission.INTERNET" />` remains declared in `AndroidManifest.xml` at all times, as both video streaming and Coil profile images rely on network connections.
